@@ -85,15 +85,24 @@ glab auth status
 
 ### 3. Install the Skill
 
-Copy the skill directory to your project's `.github/skills/` folder:
+Copy the skill directory to your project's `skills/` folder:
 
 ```
 your-project/
-├── .github/
-│   └── skills/
-│       └── gitlab-mr/
-│           ├── SKILL.md
-│           └── README.md
+├── skills/
+│   └── gitlab-mr/
+│       ├── SKILL.md
+│       ├── README.md
+│       └── scripts/
+│           └── gitlab_api.py
+```
+
+Optionally, add the agent to automate MR review workflows:
+
+```
+your-project/
+├── agents/
+│   └── gitlab-mr-updator.agent.md
 ```
 
 Or reference it in your VS Code settings/workspace configuration.
@@ -116,7 +125,7 @@ Once installed, the skill is automatically available in GitHub Copilot. Trigger 
 **Fix MR review feedback:**
 > "Fix the review comments on MR 42"
 > 
-> (This will invoke the `mr-review-fixer` agent if configured)
+> (This will invoke the `gitlab-mr-updator` agent if configured)
 
 **Resolve discussions:**
 > "Resolve discussion abc123 on MR 42"
@@ -183,6 +192,21 @@ glab mr approve <MR_IID>
 ```bash
 glab mr merge <MR_IID>
 ```
+
+## Agent: gitlab-mr-updator
+
+The `gitlab-mr-updator` agent (located at `agents/gitlab-mr-updator.agent.md`) automates the entire MR review response workflow:
+
+1. **Reads MR discussions** - Fetches all threaded discussions from the MR
+2. **Identifies unreplied comments** - Filters for comments from reviewers that need responses
+3. **Classifies comments** - Determines which comments are fixable code changes vs. discussion-only
+4. **Fixes code** - Implements the requested changes in the codebase
+5. **Commits changes** - Creates descriptive commits for each fix
+6. **Replies to reviewers** - Adds replies to discussion threads with commit references
+7. **Pushes changes** - Pushes the updated branch to GitLab
+
+**To use the agent:**
+> "Fix the review comments on MR 42"
 
 ## Typical Workflow
 
